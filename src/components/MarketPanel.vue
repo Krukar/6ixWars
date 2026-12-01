@@ -12,8 +12,8 @@ const market = useMarketStore();
     <div>
         <h2>Market — {{ store.location_name }}</h2>
 
-        <div className="space-y-5">
-            <MarketRow v-for="item in market.items" :key="item.id" :item="item" />
+        <div class="space-y-5">
+            <MarketRow v-for="item in market.items" :key="`${store.game.day}-${item.id}`" :item="item" />
         </div>
     </div>
 </template>

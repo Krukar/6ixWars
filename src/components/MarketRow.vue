@@ -59,10 +59,10 @@ const set_max = () => {
 </script>
 
 <template>
-    <div className="flex justify-between">
+    <div class="flex justify-between">
         <div>{{ item.name }}</div>
 
-        <div className="flex space-x-5">
+        <div class="flex space-x-5">
             <div>{{ item.price === undefined ? '—' : format_money(item.price) }}</div>
 
             <div v-if="item.owned > 0">×{{ item.owned }}</div>

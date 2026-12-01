@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { watch } from 'vue';
+import { useRouter } from 'vue-router';
+
 import { START } from '@Game/data';
 import { useGameStore } from '@Stores/game';
 
@@ -6,9 +9,18 @@ import { format_money } from '@Game/format';
 
 import FullscreenButton from '@Components/FullscreenButton.vue';
 import MarketPanel from '@Components/MarketPanel.vue';
+import TravelPanel from '@Components/TravelPanel.vue';
 
+const router = useRouter();
 const store = useGameStore();
 store.start();
+
+watch(
+    () => store.game.status,
+    (status) => {
+        if (status === 'gameOver') void router.push({ name: 'end' });
+    },
+);
 </script>
 
 <template>
@@ -55,7 +67,7 @@ store.start();
         </section>
 
         <section>
-            <div>travel to</div>
+            <TravelPanel />
         </section>
 
         <section class="flex justify-between">

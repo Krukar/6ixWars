@@ -8,9 +8,14 @@ import { carried, new_game } from '@Game/engine';
 
 import type { GameState } from '@Game/types';
 
-/** Returns a random 6-character seed for a new game. */
+/* ====================
+    Returns a random 6-character seed for a new game.
+==================== */
 const random_seed = (): string => nanoid(6);
 
+/* ====================
+    Pinia store that holds the current game and the values derived from it.
+==================== */
 export const useGameStore = defineStore('game', () => {
     const game = ref<GameState>(new_game(random_seed()));
 
@@ -22,7 +27,6 @@ export const useGameStore = defineStore('game', () => {
 
     const location_name = computed(() => LOCATIONS.find((location) => location.id === game.value.location)?.name ?? game.value.location);
 
-    /** Replaces the current game with a brand new one. */
     const start = () => {
         game.value = new_game(random_seed());
     };

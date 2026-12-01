@@ -7,10 +7,16 @@ import IconMinimize from '@Components/SVGs/IconMinimize.vue';
 const can_fullscreen = document.fullscreenEnabled;
 const is_fullscreen = ref(false);
 
+/* ====================
+    Updates is_fullscreen to match whether the page is currently fullscreen.
+==================== */
 const sync_fullscreen = () => {
     is_fullscreen.value = document.fullscreenElement !== null;
 };
 
+/* ====================
+    Enters fullscreen, or exits it if the page is already fullscreen.
+==================== */
 const toggle_fullscreen = () => {
     if (document.fullscreenElement) {
         void document.exitFullscreen();

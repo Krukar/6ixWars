@@ -8,7 +8,9 @@ const SELL_CHANCE = 0.75;
     Private
 ==================== */
 
-/** Hashes a seed string into a 32-bit integer (FNV-1a) to start the PRNG. */
+/* ====================
+    Hashes a seed string into a 32-bit integer (FNV-1a) to start the PRNG.
+==================== */
 const hash_seed = (seed: string): number => {
     let hash = 0x811c9dc5;
 
@@ -19,7 +21,9 @@ const hash_seed = (seed: string): number => {
     return hash >>> 0;
 };
 
-/** Returns the id of the location flagged as home, throwing if none is defined. */
+/* ====================
+    Returns the id of the location flagged as home, throwing if none is defined.
+==================== */
 const home_id = (): LocationId => {
     const home = LOCATIONS.find((location) => location.isHome);
 
@@ -28,10 +32,14 @@ const home_id = (): LocationId => {
     return home.id;
 };
 
-/** Returns true if the quantity is a positive whole number. */
+/* ====================
+    Returns true if the quantity is a positive whole number.
+==================== */
 const is_valid_quantity = (quantity: number): boolean => Number.isInteger(quantity) && quantity > 0;
 
-/** Rolls a new market: each item has a SELL_CHANCE of being for sale, at a random price within its min/max range. */
+/* ====================
+    Rolls a new market: each item has a SELL_CHANCE of being for sale, at a random price within its min/max range.
+==================== */
 const roll_prices = (rng_state: number): { prices: Partial<Record<ItemId, number>>; rng_state: number } => {
     const prices: Partial<Record<ItemId, number>> = {};
 
@@ -55,7 +63,9 @@ const roll_prices = (rng_state: number): { prices: Partial<Record<ItemId, number
     Public
 ==================== */
 
-/** Buys a quantity of an item at the current price if it's for sale and the player has the cash and space. */
+/* ====================
+    Buys a quantity of an item at the current price if it's for sale and the player has the cash and space.
+==================== */
 export const buy = (state: GameState, item: ItemId, quantity: number): GameState => {
     const price = state.prices[item];
 
@@ -70,10 +80,14 @@ export const buy = (state: GameState, item: ItemId, quantity: number): GameState
     };
 };
 
-/** Returns the total number of units currently in the player's inventory. */
+/* ====================
+    Returns the total number of units currently in the player's inventory.
+==================== */
 export const carried = (state: GameState): number => Object.values(state.inventory).reduce((total, quantity) => total + quantity, 0);
 
-/** Creates a fresh game from a seed string, at the home location with starting cash, debt and an initial market. */
+/* ====================
+    Creates a fresh game from a seed string, at the home location with starting cash, debt and an initial market.
+==================== */
 export const new_game = (seed: string): GameState => {
     const market = roll_prices(hash_seed(seed));
 
@@ -93,7 +107,9 @@ export const new_game = (seed: string): GameState => {
     };
 };
 
-/** Seeded PRNG (mulberry32): returns a value in [0, 1) and the next state. */
+/* ====================
+    Seeded PRNG (mulberry32): returns a value in [0, 1) and the next state.
+==================== */
 export const next_random = (state: number): { value: number; state: number } => {
     const next = (state + 0x6d2b79f5) | 0;
 
@@ -103,7 +119,9 @@ export const next_random = (state: number): { value: number; state: number } => 
     return { value: ((t ^ (t >>> 14)) >>> 0) / 4294967296, state: next };
 };
 
-/** Sells a quantity of an item at the current price if it's for sale and the player has enough. */
+/* ====================
+    Sells a quantity of an item at the current price if it's for sale and the player has enough.
+==================== */
 export const sell = (state: GameState, item: ItemId, quantity: number): GameState => {
     const price = state.prices[item];
 
@@ -118,7 +136,9 @@ export const sell = (state: GameState, item: ItemId, quantity: number): GameStat
     };
 };
 
-/** Moves to a new location: advances the day, compounds debt interest and rolls a new market, or ends the game on the last day. */
+/* ====================
+    Moves to a new location: advances the day, compounds debt interest and rolls a new market, or ends the game on the last day.
+==================== */
 export const travel = (state: GameState, to: LocationId): GameState => {
     if (state.status !== 'playing' || to === state.location) return state;
 

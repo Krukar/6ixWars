@@ -5,6 +5,7 @@ import { useGameStore } from '@Stores/game';
 import { format_money } from '@Game/format';
 
 import FullscreenButton from '@Components/FullscreenButton.vue';
+import MarketPanel from '@Components/MarketPanel.vue';
 
 const store = useGameStore();
 store.start();
@@ -32,7 +33,7 @@ store.start();
             <div>Inventory {{ store.inventory.count }} / {{ store.game.capacity }}</div>
         </section>
 
-        <section class="flex justify-between">
+        <section>
             <div class="w-full space-y-2">
                 <div>Inventory — {{ store.inventory.count }} of {{ store.game.capacity }} units used ({{ store.inventory.percent }}%)</div>
 
@@ -49,11 +50,11 @@ store.start();
             </div>
         </section>
 
-        <section class="flex justify-between">
-            <div>market</div>
+        <section>
+            <MarketPanel />
         </section>
 
-        <section class="flex justify-between">
+        <section>
             <div>travel to</div>
         </section>
 

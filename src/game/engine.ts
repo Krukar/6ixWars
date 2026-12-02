@@ -22,17 +22,6 @@ const hash_seed = (seed: string): number => {
 };
 
 /* ====================
-    Returns the id of the location flagged as home, throwing if none is defined.
-==================== */
-const home_id = (): LocationId => {
-    const home = LOCATIONS.find((location) => location.isHome);
-
-    if (!home) throw new Error('LOCATIONS needs one location with isHome: true');
-
-    return home.id;
-};
-
-/* ====================
     Returns true if the quantity is a positive whole number.
 ==================== */
 const is_valid_quantity = (quantity: number): boolean => Number.isInteger(quantity) && quantity > 0;
@@ -95,7 +84,7 @@ export const new_game = (seed: string): GameState => {
         seed,
         status: 'playing',
         day: 1,
-        location: home_id(),
+        location: 'old_toronto',
         cash: START.cash,
         debt: START.debt,
         bank: 0,
@@ -142,7 +131,7 @@ export const sell = (state: GameState, item: ItemId, quantity: number): GameStat
 export const travel = (state: GameState, to: LocationId): GameState => {
     if (state.status !== 'playing' || to === state.location) return state;
 
-    if (state.day >= START.days) return { ...state, status: 'gameOver' };
+    if (state.day >= START.days) return { ...state, status: 'game_over' };
 
     const market = roll_prices(state.rngState);
 
@@ -150,7 +139,7 @@ export const travel = (state: GameState, to: LocationId): GameState => {
         ...state,
         day: state.day + 1,
         location: to,
-        debt: Math.round(state.debt * (1 + START.dailyInterest)),
+        debt: Math.round(state.debt * (1 + START.daily_interest)),
         prices: market.prices,
         rngState: market.rng_state,
     };

@@ -10,12 +10,12 @@ export const ITEMS: Item[] = [
 ];
 
 export const LOCATIONS: Location[] = [
-    { id: 'oldToronto', name: 'Old Toronto', isHome: true },
-    { id: 'etobicoke', name: 'Etobicoke', isHome: false },
-    { id: 'scarborough', name: 'Scarborough', isHome: false },
-    { id: 'northYork', name: 'North York', isHome: false },
-    { id: 'york', name: 'York', isHome: false },
-    { id: 'eastYork', name: 'East York', isHome: false },
+    { id: 'old_toronto', name: 'Old Toronto' },
+    { id: 'etobicoke', name: 'Etobicoke' },
+    { id: 'scarborough', name: 'Scarborough' },
+    { id: 'north_york', name: 'North York' },
+    { id: 'york', name: 'York' },
+    { id: 'east_york', name: 'East York' },
 ];
 
 export const START = {
@@ -23,5 +23,6 @@ export const START = {
     cash: 2000,
     debt: 5500,
     capacity: 100,
-    dailyInterest: 0.1,
+    daily_interest: 0.1,
+    bank_interest: 0.02,
 } as const;

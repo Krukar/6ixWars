@@ -18,7 +18,7 @@ store.start();
 watch(
     () => store.game.status,
     (status) => {
-        if (status === 'gameOver') void router.push({ name: 'end' });
+        if (status === 'game_over') void router.push({ name: 'end' });
     },
 );
 </script>

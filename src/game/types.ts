@@ -1,5 +1,5 @@
 export type ItemId = 'cocaine' | 'heroin' | 'lsd' | 'weed' | 'mdma' | 'shrooms';
-export type LocationId = 'oldToronto' | 'etobicoke' | 'scarborough' | 'northYork' | 'york' | 'eastYork';
+export type LocationId = 'old_toronto' | 'etobicoke' | 'scarborough' | 'north_york' | 'york' | 'east_york';
 
 export interface Item {
     id: ItemId;
@@ -11,12 +11,11 @@ export interface Item {
 export interface Location {
     id: LocationId;
     name: string;
-    isHome: boolean;
 }
 
 export interface GameState {
     seed: string;
-    status: 'playing' | 'gameOver';
+    status: 'playing' | 'game_over';
     day: number;
     location: LocationId;
     cash: number;

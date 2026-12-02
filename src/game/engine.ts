@@ -1,5 +1,6 @@
 // This file is handled entirely by Claude (I only asked for stylistic changes)
-import { ITEMS, START } from './data';
+import { ITEMS, LOCATIONS, START } from './data';
+import { format_money } from './format';
 import type { GameState, ItemId, LocationId } from './types';
 
 const SELL_CHANCE = 0.75;
@@ -25,6 +26,21 @@ const hash_seed = (seed: string): number => {
     Returns true if the quantity is a positive whole number.
 ==================== */
 const is_valid_quantity = (quantity: number): boolean => Number.isInteger(quantity) && quantity > 0;
+
+/* ====================
+    Returns an item's display name, falling back to its id.
+==================== */
+const item_name = (item: ItemId): string => ITEMS.find((entry) => entry.id === item)?.name ?? item;
+
+/* ====================
+    Returns a location's display name, falling back to its id.
+==================== */
+const location_name = (location: LocationId): string => LOCATIONS.find((entry) => entry.id === location)?.name ?? location;
+
+/* ====================
+    Adds a line to the log, prefixed with the state's current day.
+==================== */
+const log_event = (state: GameState, message: string): GameState => ({ ...state, log: [...state.log, `Day ${state.day}: ${message}`] });
 
 /* ====================
     Rolls a new market: each item has a SELL_CHANCE of being for sale, at a random price within its min/max range.
@@ -62,11 +78,13 @@ export const buy = (state: GameState, item: ItemId, quantity: number): GameState
 
     if (price * quantity > state.cash || carried(state) + quantity > state.capacity) return state;
 
-    return {
+    const next = {
         ...state,
         cash: state.cash - price * quantity,
         inventory: { ...state.inventory, [item]: state.inventory[item] + quantity },
     };
+
+    return log_event(next, `Bought ${quantity} ${item_name(item)} for ${format_money(price * quantity)}`);
 };
 
 /* ====================
@@ -75,7 +93,16 @@ export const buy = (state: GameState, item: ItemId, quantity: number): GameState
 export const carried = (state: GameState): number => Object.values(state.inventory).reduce((total, quantity) => total + quantity, 0);
 
 /* ====================
-    Creates a fresh game from a seed string, at the home location with starting cash, debt and an initial market.
+    Moves an amount of cash into the bank if the player has that much cash.
+==================== */
+export const deposit = (state: GameState, amount: number): GameState => {
+    if (state.status !== 'playing' || !is_valid_quantity(amount) || amount > state.cash) return state;
+
+    return log_event({ ...state, cash: state.cash - amount, bank: state.bank + amount }, `Deposited ${format_money(amount)}`);
+};
+
+/* ====================
+    Creates a fresh game from a seed string, at the starting location with starting cash, debt and an initial market.
 ==================== */
 export const new_game = (seed: string): GameState => {
     const market = roll_prices(hash_seed(seed));
@@ -109,6 +136,15 @@ export const next_random = (state: number): { value: number; state: number } => 
 };
 
 /* ====================
+    Pays an amount of cash toward the debt if the player has that much cash and owes at least that much.
+==================== */
+export const repay = (state: GameState, amount: number): GameState => {
+    if (state.status !== 'playing' || !is_valid_quantity(amount) || amount > state.cash || amount > state.debt) return state;
+
+    return log_event({ ...state, cash: state.cash - amount, debt: state.debt - amount }, `Paid ${format_money(amount)} to the loan shark`);
+};
+
+/* ====================
     Sells a quantity of an item at the current price if it's for sale and the player has enough.
 ==================== */
 export const sell = (state: GameState, item: ItemId, quantity: number): GameState => {
@@ -118,15 +154,17 @@ export const sell = (state: GameState, item: ItemId, quantity: number): GameStat
 
     if (quantity > state.inventory[item]) return state;
 
-    return {
+    const next = {
         ...state,
         cash: state.cash + price * quantity,
         inventory: { ...state.inventory, [item]: state.inventory[item] - quantity },
     };
+
+    return log_event(next, `Sold ${quantity} ${item_name(item)} for ${format_money(price * quantity)}`);
 };
 
 /* ====================
-    Moves to a new location: advances the day, compounds debt interest and rolls a new market, or ends the game on the last day.
+    Moves to a new location: advances the day, compounds debt and bank interest and rolls a new market, or ends the game on the last day.
 ==================== */
 export const travel = (state: GameState, to: LocationId): GameState => {
     if (state.status !== 'playing' || to === state.location) return state;
@@ -135,12 +173,24 @@ export const travel = (state: GameState, to: LocationId): GameState => {
 
     const market = roll_prices(state.rngState);
 
-    return {
+    const next = {
         ...state,
         day: state.day + 1,
         location: to,
         debt: Math.round(state.debt * (1 + START.daily_interest)),
+        bank: Math.round(state.bank * (1 + START.bank_interest)),
         prices: market.prices,
         rngState: market.rng_state,
     };
+
+    return log_event(next, `Travelled to ${location_name(to)}`);
+};
+
+/* ====================
+    Moves an amount out of the bank into cash if the bank holds that much.
+==================== */
+export const withdraw = (state: GameState, amount: number): GameState => {
+    if (state.status !== 'playing' || !is_valid_quantity(amount) || amount > state.bank) return state;
+
+    return log_event({ ...state, cash: state.cash + amount, bank: state.bank - amount }, `Withdrew ${format_money(amount)}`);
 };

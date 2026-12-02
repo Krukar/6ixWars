@@ -1,5 +1,5 @@
 // This file is handled entirely by Claude (I only asked for stylistic changes)
-import { ITEMS, LOCATIONS, START } from './data';
+import { ITEMS, START } from './data';
 import type { GameState, ItemId, LocationId } from './types';
 
 const SELL_CHANCE = 0.75;
@@ -41,7 +41,7 @@ const roll_prices = (rng_state: number): { prices: Partial<Record<ItemId, number
         state = price.state;
 
         if (sold.value < SELL_CHANCE) {
-            prices[item.id] = item.minPrice + Math.floor(price.value * (item.maxPrice - item.minPrice + 1));
+            prices[item.id] = item.min_price + Math.floor(price.value * (item.max_price - item.min_price + 1));
         }
     }
 
@@ -84,7 +84,7 @@ export const new_game = (seed: string): GameState => {
         seed,
         status: 'playing',
         day: 1,
-        location: 'old_toronto',
+        location: START.location,
         cash: START.cash,
         debt: START.debt,
         bank: 0,

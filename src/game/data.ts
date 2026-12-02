@@ -1,12 +1,12 @@
 import type { Item, Location } from './types';
 
 export const ITEMS: Item[] = [
-    { id: 'cocaine', name: 'Cocaine', minPrice: 15000, maxPrice: 30000 },
-    { id: 'heroin', name: 'Heroin', minPrice: 5500, maxPrice: 13000 },
-    { id: 'lsd', name: 'LSD', minPrice: 1000, maxPrice: 4500 },
-    { id: 'weed', name: 'Weed', minPrice: 300, maxPrice: 900 },
-    { id: 'mdma', name: 'MDMA', minPrice: 70, maxPrice: 250 },
-    { id: 'shrooms', name: 'Shrooms', minPrice: 10, maxPrice: 60 },
+    { id: 'cocaine', name: 'Cocaine', min_price: 15000, max_price: 30000 },
+    { id: 'heroin', name: 'Heroin', min_price: 5500, max_price: 13000 },
+    { id: 'lsd', name: 'LSD', min_price: 1000, max_price: 4500 },
+    { id: 'weed', name: 'Weed', min_price: 300, max_price: 900 },
+    { id: 'mdma', name: 'MDMA', min_price: 70, max_price: 250 },
+    { id: 'shrooms', name: 'Shrooms', min_price: 10, max_price: 60 },
 ];
 
 export const LOCATIONS: Location[] = [
@@ -19,10 +19,11 @@ export const LOCATIONS: Location[] = [
 ];
 
 export const START = {
-    days: 30,
-    cash: 2000,
-    debt: 5500,
-    capacity: 100,
-    daily_interest: 0.1,
     bank_interest: 0.02,
+    capacity: 100,
+    cash: 2000,
+    daily_interest: 0.1,
+    days: 30,
+    debt: 5500,
+    location: 'old_toronto',
 } as const;

@@ -4,8 +4,8 @@ export type LocationId = 'old_toronto' | 'etobicoke' | 'scarborough' | 'north_yo
 export interface Item {
     id: ItemId;
     name: string;
-    minPrice: number;
-    maxPrice: number;
+    min_price: number;
+    max_price: number;
 }
 
 export interface Location {

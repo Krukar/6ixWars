@@ -10,6 +10,11 @@ const SELL_CHANCE = 0.75;
 ==================== */
 
 /* ====================
+    Adds a day of interest to a whole-dollar amount, rounding the interest up to the next dollar so small balances still earn (or owe) something.
+==================== */
+const add_interest = (amount: number, rate: number): number => amount + Math.ceil(Math.round(amount * rate * 100) / 100);
+
+/* ====================
     Hashes a seed string into a 32-bit integer (FNV-1a) to start the PRNG.
 ==================== */
 const hash_seed = (seed: string): number => {
@@ -118,7 +123,7 @@ export const new_game = (seed: string): GameState => {
         capacity: START.capacity,
         inventory: Object.fromEntries(ITEMS.map((item) => [item.id, 0])) as Record<ItemId, number>,
         prices: market.prices,
-        rngState: market.rng_state,
+        rng_state: market.rng_state,
         log: [],
     };
 };
@@ -171,16 +176,16 @@ export const travel = (state: GameState, to: LocationId): GameState => {
 
     if (state.day >= START.days) return { ...state, status: 'game_over' };
 
-    const market = roll_prices(state.rngState);
+    const market = roll_prices(state.rng_state);
 
     const next = {
         ...state,
         day: state.day + 1,
         location: to,
-        debt: Math.round(state.debt * (1 + START.daily_interest)),
-        bank: Math.round(state.bank * (1 + START.bank_interest)),
+        debt: add_interest(state.debt, START.daily_interest),
+        bank: add_interest(state.bank, START.bank_interest),
         prices: market.prices,
-        rngState: market.rng_state,
+        rng_state: market.rng_state,
     };
 
     return log_event(next, `Travelled to ${location_name(to)}`);

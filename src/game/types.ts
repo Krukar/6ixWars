@@ -24,6 +24,6 @@ export interface GameState {
     capacity: number;
     inventory: Record<ItemId, number>;
     prices: Partial<Record<ItemId, number>>;
-    rngState: number;
+    rng_state: number;
     log: string[];
 }

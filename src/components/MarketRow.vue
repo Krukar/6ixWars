@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 import { format_money } from '@Game/format';
 import { useMarketStore } from '@Stores/market';
@@ -56,6 +56,8 @@ const sell_quantity = () => {
 const set_max = () => {
     quantity.value = Math.max(props.item.max_quantity, 1);
 };
+
+watch(() => props.item.max_quantity, clamp_quantity);
 </script>
 
 <template>

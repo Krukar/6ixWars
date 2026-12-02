@@ -5,9 +5,9 @@ import { useRouter } from 'vue-router';
 import { useGameStore } from '@Stores/game';
 
 import BankPanel from '@Components/BankPanel.vue';
-import InformationPanel from '@/components/InformationPanel.vue';
-import InventoryBar from '@/components/InventoryBar.vue';
-import HeaderPanel from '@/components/HeaderPanel.vue';
+import HeaderPanel from '@Components/HeaderPanel.vue';
+import InformationPanel from '@Components/InformationPanel.vue';
+import InventoryBar from '@Components/InventoryBar.vue';
 import LoanSharkPanel from '@Components/LoanSharkPanel.vue';
 import LogPanel from '@Components/LogPanel.vue';
 import MarketPanel from '@Components/MarketPanel.vue';
@@ -20,7 +20,7 @@ store.start();
 watch(
     () => store.game.status,
     (status) => {
-        if (status === 'game_over') void router.push({ name: 'end' });
+        if (status === 'game_over') void router.replace({ name: 'end' });
     },
 );
 </script>

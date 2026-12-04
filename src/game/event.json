@@ -1,0 +1,256 @@
+[
+    {
+        "id": "found_cash",
+        "tier": "low",
+        "title": "Found cash",
+        "description": "Someone left a wad of cash on the TTC.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "cash", "amount": 250 }]
+    },
+    {
+        "id": "hole_in_pocket",
+        "tier": "low",
+        "title": "Hole in your pocket",
+        "description": "Some of your weed fell out on the way here.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "inventory", "item": "weed", "amount": -5 }]
+    },
+    {
+        "id": "subway_delay",
+        "tier": "low",
+        "title": "Subway delay",
+        "description": "Signal problems left you stuck in a tunnel for an hour. You snacked on your shrooms to pass the time.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "inventory", "item": "shrooms", "amount": -3 }]
+    },
+    {
+        "id": "loan_shark_mood",
+        "tier": "medium",
+        "title": "Good mood",
+        "description": "The loan shark's horse came in. He knocks some off what you owe.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "debt", "amount": -1000 }]
+    },
+    {
+        "id": "loan_shark_late_fee",
+        "tier": "medium",
+        "title": "Late fee",
+        "description": "The loan shark says your last payment was late. It wasn't, but you're not arguing.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "debt", "amount": 750 }]
+    },
+    {
+        "id": "stanley_cup",
+        "tier": "high",
+        "title": "Stanley Cup",
+        "description": "The Leafs won the Stanley Cup. Nobody in the city knows how to act.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "price", "item": "cocaine", "multiplier": 3 }]
+    },
+    {
+        "id": "snowstorm",
+        "tier": "high",
+        "title": "Snowstorm",
+        "description": "A snowstorm buried the city and everyone's stuck inside. Weed is all anyone wants.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "price", "item": "weed", "multiplier": 3 }]
+    },
+    {
+        "id": "pedestrian_sunday",
+        "tier": "low",
+        "title": "Pedestrian Sunday",
+        "description": "Kensington Market is closed to cars and full of people wandering around.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["old_toronto"],
+        "effects": [{ "type": "price", "item": "shrooms", "multiplier": 2 }]
+    },
+    {
+        "id": "leafs_raptors_win",
+        "tier": "medium",
+        "title": "Leafs and Raptors win",
+        "description": "Both teams won tonight and downtown is partying.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["old_toronto"],
+        "effects": [{ "type": "price", "item": "cocaine", "multiplier": 2 }]
+    },
+    {
+        "id": "the_ex",
+        "tier": "medium",
+        "title": "The Ex",
+        "description": "The CNE is on at Exhibition Place and the midway is packed.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["old_toronto"],
+        "effects": [{ "type": "price", "item": "lsd", "multiplier": 2 }]
+    },
+    {
+        "id": "tiff",
+        "tier": "high",
+        "title": "TIFF",
+        "description": "The film festival is in town and King Street is packed.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["old_toronto"],
+        "effects": [{ "type": "price", "item": "cocaine", "multiplier": 3 }]
+    },
+    {
+        "id": "fan_expo",
+        "tier": "high",
+        "title": "Fan Expo",
+        "description": "Fan Expo is on at the Convention Centre and you scored a giant tote bag.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["old_toronto"],
+        "effects": [
+            { "type": "capacity", "amount": 20 },
+            { "type": "price", "item": "mdma", "multiplier": 3 }
+        ]
+    },
+    {
+        "id": "humber_bay_sunset",
+        "tier": "low",
+        "title": "Sunset at Humber Bay",
+        "description": "Everyone's at Humber Bay Park watching the sunset.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["etobicoke"],
+        "effects": [{ "type": "price", "item": "weed", "multiplier": 1.5 }]
+    },
+    {
+        "id": "sherway_sale",
+        "tier": "low",
+        "title": "Sale at Sherway",
+        "description": "Sherway Gardens is having a sale. You picked up a bigger bag.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["etobicoke"],
+        "effects": [
+            { "type": "capacity", "amount": 10 },
+            { "type": "cash", "amount": -150 }
+        ]
+    },
+    {
+        "id": "woodbine_jackpot",
+        "tier": "medium",
+        "title": "Jackpot",
+        "description": "You hit a jackpot at the casino by Woodbine.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["etobicoke"],
+        "effects": [{ "type": "cash", "amount": 1500 }]
+    },
+    {
+        "id": "kings_plate",
+        "tier": "high",
+        "title": "King's Plate",
+        "description": "The King's Plate is running at Woodbine and the rich crowd wants cocaine.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["etobicoke"],
+        "effects": [{ "type": "price", "item": "cocaine", "multiplier": 3 }]
+    },
+    {
+        "id": "anime_north",
+        "tier": "high",
+        "title": "Anime North",
+        "description": "Anime North is on at the Toronto Congress Centre and everyone wants to stay up all weekend.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["etobicoke"],
+        "effects": [{ "type": "price", "item": "lsd", "multiplier": 3 }]
+    },
+    {
+        "id": "karaoke_night",
+        "tier": "low",
+        "title": "Karaoke night",
+        "description": "Your favourite dive bar is having karaoke night. Everyone wants weed.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["scarborough"],
+        "effects": [{ "type": "price", "item": "weed", "multiplier": 2 }]
+    },
+    {
+        "id": "bluffs_bonfire",
+        "tier": "low",
+        "title": "Bonfire at the Bluffs",
+        "description": "Kids are having a bonfire down at Bluffer's Park.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["scarborough"],
+        "effects": [{ "type": "price", "item": "shrooms", "multiplier": 2 }]
+    },
+    {
+        "id": "zoo_field_trip",
+        "tier": "low",
+        "title": "Zoo field trip",
+        "description": "The Toronto Zoo is crawling with school trips. Nobody's buying today.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["scarborough"],
+        "effects": [{ "type": "price", "item": "weed", "multiplier": 0.5 }]
+    },
+    {
+        "id": "boxing_day",
+        "tier": "medium",
+        "title": "Boxing Day",
+        "description": "Scarborough Town Centre is chaos for Boxing Day. You grabbed a huge shopping bag.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["scarborough"],
+        "effects": [{ "type": "capacity", "amount": 15 }]
+    },
+    {
+        "id": "yorkdale_wallet",
+        "tier": "low",
+        "title": "Yorkdale",
+        "description": "Yorkdale is packed and someone dropped a designer wallet.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["north_york"],
+        "effects": [{ "type": "cash", "amount": 400 }]
+    },
+    {
+        "id": "york_frosh",
+        "tier": "medium",
+        "title": "Frosh week",
+        "description": "It's frosh week at York University.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["north_york"],
+        "effects": [
+            { "type": "price", "item": "weed", "multiplier": 2 },
+            { "type": "price", "item": "lsd", "multiplier": 1.5 }
+        ]
+    },
+    {
+        "id": "veld",
+        "tier": "high",
+        "title": "Veld",
+        "description": "Veld is on at Downsview Park.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["north_york"],
+        "effects": [{ "type": "price", "item": "mdma", "multiplier": 3 }]
+    },
+    {
+        "id": "weston_market",
+        "tier": "low",
+        "title": "Weston farmers' market",
+        "description": "A guy at the Weston farmers' market is unloading shrooms cheap.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["york"],
+        "effects": [{ "type": "price", "item": "shrooms", "multiplier": 0.5 }]
+    },
+    {
+        "id": "crosstown_opens",
+        "tier": "medium",
+        "title": "Crosstown opens",
+        "description": "The Eglinton Crosstown finally opened. Everyone's celebrating.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["york", "east_york"],
+        "effects": [{ "type": "price", "item": "weed", "multiplier": 2 }]
+    },
+    {
+        "id": "taylor_creek_stash",
+        "tier": "low",
+        "title": "Hidden stash",
+        "description": "You found a stash hidden in Taylor Creek Park.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["east_york"],
+        "effects": [{ "type": "inventory", "item": "weed", "amount": 10 }]
+    },
+    {
+        "id": "ride_for_heart",
+        "tier": "low",
+        "title": "Ride for Heart",
+        "description": "The Ride for Heart closed the Don Valley Parkway. Traffic is a mess and nobody's buying.",
+        "image": "/images/events/placeholder.png",
+        "locations": ["east_york"],
+        "effects": [{ "type": "price", "item": "heroin", "multiplier": 0.6 }]
+    }
+]

@@ -3,6 +3,7 @@ import { watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { useGameStore } from '@Stores/game';
+import { useScoresStore } from '@Stores/scores';
 
 import BankPanel from '@Components/BankPanel.vue';
 import EventPanel from '@Components/EventPanel.vue';
@@ -15,13 +16,17 @@ import MarketPanel from '@Components/MarketPanel.vue';
 import TravelPanel from '@Components/TravelPanel.vue';
 
 const router = useRouter();
+const scores = useScoresStore();
 const store = useGameStore();
 store.start();
 
 watch(
     () => store.game.status,
     (status) => {
-        if (status === 'game_over') void router.replace({ name: 'end' });
+        if (status !== 'game_over') return;
+
+        scores.record(store.game);
+        void router.replace({ name: 'end' });
     },
 );
 </script>

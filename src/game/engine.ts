@@ -301,6 +301,11 @@ export const resolve_police = (state: GameState, choice: PoliceChoice): GameStat
 };
 
 /* ====================
+    Returns the player's score: cash plus bank minus debt. Anything still in the inventory counts for nothing.
+==================== */
+export const score = (state: GameState): number => state.cash + state.bank - state.debt;
+
+/* ====================
     Sells a quantity of an item at the current price if it's for sale and the player has enough.
 ==================== */
 export const sell = (state: GameState, item: ItemId, quantity: number): GameState => {

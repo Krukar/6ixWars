@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router';
 import { useGameStore } from '@Stores/game';
 
 import BankPanel from '@Components/BankPanel.vue';
+import EventPanel from '@Components/EventPanel.vue';
 import HeaderPanel from '@Components/HeaderPanel.vue';
 import InformationPanel from '@Components/InformationPanel.vue';
 import InventoryBar from '@Components/InventoryBar.vue';
@@ -53,6 +54,10 @@ watch(
             <LoanSharkPanel />
 
             <LogPanel />
+        </section>
+
+        <section>
+            <EventPanel />
         </section>
     </main>
 </template>

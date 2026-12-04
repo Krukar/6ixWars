@@ -1,7 +1,8 @@
 // This file is handled entirely by Claude (I only asked for stylistic changes)
-import { ITEMS, LOCATIONS, START } from './data';
+import { EVENT_WEIGHTS, ITEMS, LOCATIONS, POLICE, START } from './data';
+import { EVENTS } from './events';
 import { format_money } from './format';
-import type { GameState, ItemId, LocationId } from './types';
+import type { EventEffect, EventTier, GameState, Item, ItemId, LocationId, PoliceChoice } from './types';
 
 const SELL_CHANCE = 0.75;
 
@@ -13,6 +14,48 @@ const SELL_CHANCE = 0.75;
     Adds a day of interest to a whole-dollar amount, rounding the interest up to the next dollar so small balances still earn (or owe) something.
 ==================== */
 const add_interest = (amount: number, rate: number): number => amount + Math.ceil(Math.round(amount * rate * 100) / 100);
+
+/* ====================
+    Applies one event effect to the state. Cash, debt and inventory never go below zero, inventory never goes over capacity, capacity never drops below what's carried, and a price effect puts the item on sale if it isn't already.
+==================== */
+const apply_effect = (state: GameState, effect: EventEffect): GameState => {
+    switch (effect.type) {
+        case 'capacity':
+            return { ...state, capacity: Math.max(carried(state), state.capacity + effect.amount) };
+
+        case 'cash':
+            return { ...state, cash: Math.max(0, state.cash + effect.amount) };
+
+        case 'debt':
+            return { ...state, debt: Math.max(0, state.debt + effect.amount) };
+
+        case 'inventory': {
+            const space = state.capacity - carried(state);
+            const quantity = Math.max(0, state.inventory[effect.item] + Math.min(effect.amount, space));
+
+            return { ...state, inventory: { ...state.inventory, [effect.item]: quantity } };
+        }
+
+        case 'price': {
+            const item = ITEMS.find((entry) => entry.id === effect.item);
+
+            if (!item) return state;
+
+            const current = state.prices[item.id];
+            const roll = next_random(state.rng_state);
+
+            const base = current ?? random_price(item, roll.value);
+            const rng_state = current === undefined ? roll.state : state.rng_state;
+
+            return { ...state, prices: { ...state.prices, [item.id]: Math.max(1, Math.round(base * effect.multiplier)) }, rng_state };
+        }
+    }
+};
+
+/* ====================
+    Returns an inventory holding zero of every item.
+==================== */
+const empty_inventory = (): Record<ItemId, number> => Object.fromEntries(ITEMS.map((item) => [item.id, 0])) as Record<ItemId, number>;
 
 /* ====================
     Hashes a seed string into a 32-bit integer (FNV-1a) to start the PRNG.
@@ -38,6 +81,11 @@ const is_valid_quantity = (quantity: number): boolean => Number.isInteger(quanti
 const item_name = (item: ItemId): string => ITEMS.find((entry) => entry.id === item)?.name ?? item;
 
 /* ====================
+    Returns how full the inventory is, from 0 (empty) to 1 (at capacity).
+==================== */
+const load_ratio = (state: GameState): number => carried(state) / state.capacity;
+
+/* ====================
     Returns a location's display name, falling back to its id.
 ==================== */
 const location_name = (location: LocationId): string => LOCATIONS.find((entry) => entry.id === location)?.name ?? location;
@@ -46,6 +94,87 @@ const location_name = (location: LocationId): string => LOCATIONS.find((entry) =
     Adds a line to the log, prefixed with the state's current day.
 ==================== */
 const log_event = (state: GameState, message: string): GameState => ({ ...state, log: [...state.log, `Day ${state.day}: ${message}`] });
+
+/* ====================
+    Picks a tier (or 'none') from a set of weights, using a random value in [0, 1).
+==================== */
+const pick_tier = (weights: Record<EventTier | 'none', number>, value: number): EventTier | 'none' => {
+    const total = Object.values(weights).reduce((sum, weight) => sum + weight, 0);
+
+    let target = value * total;
+
+    for (const [tier, weight] of Object.entries(weights) as [EventTier | 'none', number][]) {
+        if (target < weight) return tier;
+
+        target -= weight;
+    }
+
+    return 'none';
+};
+
+/* ====================
+    Applies the outcome of a police choice to a state that's already back to playing. Bribe pays bribe_cost and keeps everything, run escapes with escape_chance or loses everything carried plus a POLICE.fine_rate share of cash, and surrender loses everything carried.
+==================== */
+const police_outcome = (state: GameState, choice: PoliceChoice): GameState => {
+    if (choice === 'bribe') {
+        const cost = bribe_cost(state);
+
+        return log_event({ ...state, cash: state.cash - cost }, `Bribed the police with ${format_money(cost)}`);
+    }
+
+    if (choice === 'surrender') return log_event({ ...state, inventory: empty_inventory() }, 'Surrendered to the police and lost your stash');
+
+    const roll = next_random(state.rng_state);
+
+    if (roll.value < escape_chance(state)) return log_event({ ...state, rng_state: roll.state }, 'Outran the police');
+
+    const fine = Math.ceil(state.cash * POLICE.fine_rate);
+    const caught = { ...state, cash: state.cash - fine, inventory: empty_inventory(), rng_state: roll.state };
+
+    return log_event(caught, fine > 0 ? `Caught running: lost your stash and paid a ${format_money(fine)} fine` : 'Caught running and lost your stash');
+};
+
+/* ====================
+    Returns a random price within an item's min/max range, using a random value in [0, 1).
+==================== */
+const random_price = (item: Item, value: number): number => item.min_price + Math.floor(value * (item.max_price - item.min_price + 1));
+
+/* ====================
+    Rolls the day's event: picks a tier with EVENT_WEIGHTS (the sixth_day weights on every 6th day), then one event of that tier that can happen at the current location, and applies its effects.
+==================== */
+const roll_event = (state: GameState): GameState => {
+    const weights = state.day % 6 === 0 ? EVENT_WEIGHTS.sixth_day : EVENT_WEIGHTS.normal;
+    const tier_roll = next_random(state.rng_state);
+    const tier = pick_tier(weights, tier_roll.value);
+
+    const next = { ...state, rng_state: tier_roll.state };
+
+    if (tier === 'none') return next;
+
+    const eligible = EVENTS.filter((event) => event.tier === tier && (!event.locations || event.locations.includes(state.location)));
+    const event_roll = next_random(next.rng_state);
+    const event = eligible[Math.floor(event_roll.value * eligible.length)];
+
+    if (!event) return next;
+
+    const applied = event.effects.reduce(apply_effect, { ...next, event: event.id, rng_state: event_roll.state });
+
+    return log_event(applied, event.title);
+};
+
+/* ====================
+    Rolls for a police stop: the chance starts at POLICE.base_stop_chance and rises with the load, by up to POLICE.full_load_stop_chance at capacity.
+==================== */
+const roll_police = (state: GameState): GameState => {
+    const roll = next_random(state.rng_state);
+    const chance = POLICE.base_stop_chance + POLICE.full_load_stop_chance * load_ratio(state);
+
+    const next = { ...state, rng_state: roll.state };
+
+    if (roll.value >= chance) return next;
+
+    return log_event({ ...next, status: 'police' }, 'Stopped by the police');
+};
 
 /* ====================
     Rolls a new market: each item has a SELL_CHANCE of being for sale, at a random price within its min/max range.
@@ -62,7 +191,7 @@ const roll_prices = (rng_state: number): { prices: Partial<Record<ItemId, number
         state = price.state;
 
         if (sold.value < SELL_CHANCE) {
-            prices[item.id] = item.min_price + Math.floor(price.value * (item.max_price - item.min_price + 1));
+            prices[item.id] = random_price(item, price.value);
         }
     }
 
@@ -72,6 +201,11 @@ const roll_prices = (rng_state: number): { prices: Partial<Record<ItemId, number
 /* ====================
     Public
 ==================== */
+
+/* ====================
+    Returns what bribing the police costs: POLICE.bribe_rate of the player's cash, but never less than POLICE.bribe_min.
+==================== */
+export const bribe_cost = (state: GameState): number => Math.max(POLICE.bribe_min, Math.ceil(state.cash * POLICE.bribe_rate));
 
 /* ====================
     Buys a quantity of an item at the current price if it's for sale and the player has the cash and space.
@@ -107,6 +241,11 @@ export const deposit = (state: GameState, amount: number): GameState => {
 };
 
 /* ====================
+    Returns the chance of outrunning the police: POLICE.base_escape_chance, lowered with the load by up to POLICE.full_load_escape_penalty at capacity.
+==================== */
+export const escape_chance = (state: GameState): number => POLICE.base_escape_chance - POLICE.full_load_escape_penalty * load_ratio(state);
+
+/* ====================
     Creates a fresh game from a seed string, at the starting location with starting cash, debt and an initial market.
 ==================== */
 export const new_game = (seed: string): GameState => {
@@ -121,8 +260,9 @@ export const new_game = (seed: string): GameState => {
         debt: START.debt,
         bank: 0,
         capacity: START.capacity,
-        inventory: Object.fromEntries(ITEMS.map((item) => [item.id, 0])) as Record<ItemId, number>,
+        inventory: empty_inventory(),
         prices: market.prices,
+        event: null,
         rng_state: market.rng_state,
         log: [],
     };
@@ -150,6 +290,17 @@ export const repay = (state: GameState, amount: number): GameState => {
 };
 
 /* ====================
+    Resolves a police stop with the player's choice (bribe only if they can afford it), then rolls the day's event.
+==================== */
+export const resolve_police = (state: GameState, choice: PoliceChoice): GameState => {
+    if (state.status !== 'police') return state;
+
+    if (choice === 'bribe' && bribe_cost(state) > state.cash) return state;
+
+    return roll_event(police_outcome({ ...state, status: 'playing' }, choice));
+};
+
+/* ====================
     Sells a quantity of an item at the current price if it's for sale and the player has enough.
 ==================== */
 export const sell = (state: GameState, item: ItemId, quantity: number): GameState => {
@@ -169,7 +320,7 @@ export const sell = (state: GameState, item: ItemId, quantity: number): GameStat
 };
 
 /* ====================
-    Moves to a new location: advances the day, compounds debt and bank interest and rolls a new market, or ends the game on the last day.
+    Moves to a new location: advances the day, compounds debt and bank interest, rolls a new market, then checks for police and, unless stopped, rolls the day's event. Ends the game on the last day.
 ==================== */
 export const travel = (state: GameState, to: LocationId): GameState => {
     if (state.status !== 'playing' || to === state.location) return state;
@@ -185,10 +336,13 @@ export const travel = (state: GameState, to: LocationId): GameState => {
         debt: add_interest(state.debt, START.daily_interest),
         bank: add_interest(state.bank, START.bank_interest),
         prices: market.prices,
+        event: null,
         rng_state: market.rng_state,
     };
 
-    return log_event(next, `Travelled to ${location_name(to)}`);
+    const arrived = roll_police(log_event(next, `Travelled to ${location_name(to)}`));
+
+    return arrived.status === 'playing' ? roll_event(arrived) : arrived;
 };
 
 /* ====================

@@ -1,5 +1,10 @@
 import type { Item, Location } from './types';
 
+export const EVENT_WEIGHTS = {
+    normal: { none: 60, low: 25, medium: 12, high: 3 },
+    sixth_day: { none: 20, low: 20, medium: 20, high: 40 },
+} as const;
+
 export const ITEMS: Item[] = [
     { id: 'cocaine', name: 'Cocaine', min_price: 15000, max_price: 30000 },
     { id: 'heroin', name: 'Heroin', min_price: 5500, max_price: 13000 },
@@ -17,6 +22,16 @@ export const LOCATIONS: Location[] = [
     { id: 'york', name: 'York' },
     { id: 'east_york', name: 'East York' },
 ];
+
+export const POLICE = {
+    base_escape_chance: 0.7,
+    base_stop_chance: 0.05,
+    bribe_min: 500,
+    bribe_rate: 0.2,
+    fine_rate: 0.3,
+    full_load_escape_penalty: 0.4,
+    full_load_stop_chance: 0.25,
+} as const;
 
 export const START = {
     bank_interest: 0.02,

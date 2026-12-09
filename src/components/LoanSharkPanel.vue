@@ -6,7 +6,16 @@ import { useLoanStore } from '@Stores/loan';
 
 const loan = useLoanStore();
 
+const borrow_amount = ref<number | ''>('');
 const pay_amount = ref<number | ''>('');
+
+/* ====================
+    Borrows the typed amount, then clears the field.
+==================== */
+const submit_borrow = () => {
+    loan.borrow(Number(borrow_amount.value));
+    borrow_amount.value = '';
+};
 
 /* ====================
     Pays the typed amount toward the debt, then clears the field.
@@ -22,6 +31,12 @@ const submit_payment = () => {
         <h2>Loan shark (+{{ loan.interest_percent }}%/day)</h2>
 
         <div>Debt: {{ format_money(loan.debt) }}</div>
+
+        <form @submit.prevent="submit_borrow">
+            <input v-model.number="borrow_amount" type="number" min="1" :max="loan.max_borrow" placeholder="amt" aria-label="Borrow amount" />
+
+            <button type="submit" :disabled="loan.max_borrow < 1">Borrow</button>
+        </form>
 
         <form @submit.prevent="submit_payment">
             <input v-model.number="pay_amount" type="number" min="1" :max="loan.max_payment" placeholder="amt" aria-label="Payment amount" />

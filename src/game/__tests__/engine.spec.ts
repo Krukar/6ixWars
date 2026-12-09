@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ITEMS, LOCATIONS, POLICE, START } from '@Game/data';
-import { bribe_cost, buy, carried, deposit, escape_chance, new_game, next_random, repay, resolve_police, score, sell, travel, withdraw } from '@Game/engine';
+import { borrow, bribe_cost, buy, carried, deposit, escape_chance, max_borrow, new_game, next_random, repay, resolve_police, score, sell, travel, withdraw } from '@Game/engine';
 import { EVENTS } from '@Game/events';
 import type { GameState, LocationId } from '@Game/types';
 
@@ -165,6 +165,39 @@ describe('sell', () => {
 });
 
 describe('bank and loan', () => {
+    it('borrow adds to both cash and debt', () => {
+        const state = borrow(make_state({ cash: 2000, debt: 5500 }), 3000);
+
+        expect(state).toMatchObject({ cash: 5000, debt: 8500 });
+    });
+
+    it('can borrow up to the debt limit but not past it', () => {
+        const start = make_state({ cash: 0, debt: START.max_debt - 1000 });
+
+        expect(max_borrow(start)).toBe(1000);
+        expect(borrow(start, 1000)).toMatchObject({ cash: 1000, debt: START.max_debt });
+        expect(borrow(start, 1001)).toBe(start);
+    });
+
+    it('cannot borrow once interest has pushed the debt past the limit', () => {
+        const start = make_state({ debt: START.max_debt + 500 });
+
+        expect(max_borrow(start)).toBe(0);
+        expect(borrow(start, 1)).toBe(start);
+    });
+
+    it('cannot borrow a zero, negative or fractional amount, or while stopped by the police', () => {
+        const start = make_state();
+
+        expect(borrow(start, 0)).toBe(start);
+        expect(borrow(start, -100)).toBe(start);
+        expect(borrow(start, 1.5)).toBe(start);
+
+        const stopped = police_stop();
+
+        expect(borrow(stopped, 100)).toBe(stopped);
+    });
+
     it('deposit moves cash into the bank', () => {
         const state = deposit(make_state({ cash: 1000, bank: 0 }), 400);
 

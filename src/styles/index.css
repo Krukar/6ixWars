@@ -1,6 +1,11 @@
 @import 'tailwindcss';
 
-@import './fonts.css';
-@import './base.css';
-@import './components.css';
-@import './utilities.css';
+@import './custom/fonts.css';
+@import './custom/base.css';
+@import './custom/components.css';
+@import './custom/utilities.css';
+
+@theme {
+    --font-heading: 'Toronto Subway', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+}

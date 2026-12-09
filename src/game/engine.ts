@@ -2,7 +2,7 @@
 import { EVENT_WEIGHTS, ITEMS, LOCATIONS, POLICE, START } from './data';
 import { EVENTS } from './events';
 import { format_money } from './format';
-import type { EventEffect, EventTier, GameState, Item, ItemId, LocationId, PoliceChoice } from './types';
+import type { EventEffect, EventTier, GameEvent, GameState, Item, ItemId, LocationId, PoliceChoice } from './types';
 
 const SELL_CHANCE = 0.75;
 
@@ -69,6 +69,20 @@ const hash_seed = (seed: string): number => {
 
     return hash >>> 0;
 };
+
+/* ====================
+    Returns true if at least one of the event's effects would change the state. Price effects always count; cash, debt, capacity and inventory effects only count if clamping doesn't leave the value where it was (e.g. losing weed when you have none).
+==================== */
+const has_effect = (state: GameState, event: GameEvent): boolean =>
+    event.effects.some((effect) => {
+        if (effect.type === 'price') return true;
+
+        const next = apply_effect(state, effect);
+
+        if (effect.type === 'inventory') return next.inventory[effect.item] !== state.inventory[effect.item];
+
+        return next[effect.type] !== state[effect.type];
+    });
 
 /* ====================
     Returns true if the quantity is a positive whole number.
@@ -140,7 +154,7 @@ const police_outcome = (state: GameState, choice: PoliceChoice): GameState => {
 const random_price = (item: Item, value: number): number => item.min_price + Math.floor(value * (item.max_price - item.min_price + 1));
 
 /* ====================
-    Rolls the day's event: picks a tier with EVENT_WEIGHTS (the sixth_day weights on every 6th day), then one event of that tier that can happen at the current location, and applies its effects.
+    Rolls the day's event: picks a tier with EVENT_WEIGHTS (the sixth_day weights on every 6th day), then one event of that tier that can happen at the current location and would actually change something, and applies its effects.
 ==================== */
 const roll_event = (state: GameState): GameState => {
     const weights = state.day % 6 === 0 ? EVENT_WEIGHTS.sixth_day : EVENT_WEIGHTS.normal;
@@ -151,7 +165,7 @@ const roll_event = (state: GameState): GameState => {
 
     if (tier === 'none') return next;
 
-    const eligible = EVENTS.filter((event) => event.tier === tier && (!event.locations || event.locations.includes(state.location)));
+    const eligible = EVENTS.filter((event) => event.tier === tier && (!event.locations || event.locations.includes(state.location)) && has_effect(state, event));
     const event_roll = next_random(next.rng_state);
     const event = eligible[Math.floor(event_roll.value * eligible.length)];
 

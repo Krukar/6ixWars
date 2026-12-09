@@ -15,6 +15,24 @@ import type { GameState, LocationId } from '@Game/types';
 const make_state = (overrides: Partial<GameState> = {}): GameState => ({ ...new_game('test'), ...overrides });
 
 /* ====================
+    Travels to every location from many rng states and returns the ids of every event that fired.
+==================== */
+const events_seen = (state: GameState): Set<string> => {
+    const seen = new Set<string>();
+
+    for (let rng_state = 0; rng_state < 2000; rng_state++) {
+        for (const location of LOCATIONS) {
+            const from = location.id === 'york' ? 'etobicoke' : 'york';
+            const result = travel({ ...state, rng_state, location: from }, location.id);
+
+            if (result.event) seen.add(result.event);
+        }
+    }
+
+    return seen;
+};
+
+/* ====================
     Tries rng states 0, 1, 2... until travelling from the given state gives a result that passes the check. Lets a test land on a police stop (or avoid one) without guessing a seed.
 ==================== */
 const find_travel = (state: GameState, to: LocationId, check: (result: GameState) => boolean): GameState => {
@@ -318,6 +336,29 @@ describe('events', () => {
         const start = find_travel(make_state(), 'scarborough', (result) => result.event !== null);
 
         expect(travel(start, 'scarborough').event).not.toBeNull();
+    });
+
+    it('skip events that would do nothing', () => {
+        const empty_handed = events_seen(make_state({ debt: 0 }));
+
+        expect(empty_handed).not.toContain('hole_in_pocket');
+        expect(empty_handed).not.toContain('subway_delay');
+        expect(empty_handed).not.toContain('loan_shark_mood');
+
+        const base = make_state();
+        const full_bag = events_seen({ ...base, inventory: { ...base.inventory, cocaine: base.capacity } });
+
+        expect(full_bag).not.toContain('taylor_creek_stash');
+    });
+
+    it('still happen when they would change something', () => {
+        const base = make_state({ debt: 5000 });
+        const seen = events_seen({ ...base, inventory: { ...base.inventory, weed: 20, shrooms: 20 } });
+
+        expect(seen).toContain('hole_in_pocket');
+        expect(seen).toContain('subway_delay');
+        expect(seen).toContain('loan_shark_mood');
+        expect(seen).toContain('taylor_creek_stash');
     });
 
     it('never push cash, debt or inventory below zero, or inventory over capacity', () => {

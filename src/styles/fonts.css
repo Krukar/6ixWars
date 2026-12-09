@@ -7,14 +7,17 @@
 }
 
 @font-face {
-    font-family: 'Neutra Text';
-    src: url('../assets/fonts/neutra-text-book.woff2') format('woff2');
-    font-weight: 400;
+    font-family: 'IBM Plex Sans';
+    src: url('../assets/fonts/ibm-plex-sans.woff2') format('woff2');
+    font-weight: 100 700;
     font-style: normal;
     font-display: swap;
 }
 
-@theme {
-    --font-display: 'Toronto Subway', ui-sans-serif, system-ui, sans-serif;
-    --font-body: 'Neutra Text', ui-sans-serif, system-ui, sans-serif;
+@font-face {
+    font-family: 'IBM Plex Sans';
+    src: url('../assets/fonts/ibm-plex-sans-italic.woff2') format('woff2');
+    font-weight: 100 700;
+    font-style: italic;
+    font-display: swap;
 }

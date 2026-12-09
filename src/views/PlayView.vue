@@ -18,7 +18,7 @@ import TravelPanel from '@Components/TravelPanel.vue';
 const router = useRouter();
 const scores = useScoresStore();
 const store = useGameStore();
-store.start();
+if (store.game.status === 'game_over') store.start();
 
 watch(
     () => store.game.status,

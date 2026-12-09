@@ -1,6 +1,6 @@
 @font-face {
     font-family: 'Toronto Subway';
-    src: url('../assets/fonts/toronto-subway-bold.woff2') format('woff2');
+    src: url('../../assets/fonts/toronto-subway-bold.woff2') format('woff2');
     font-weight: 700;
     font-style: normal;
     font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
     font-family: 'IBM Plex Sans';
-    src: url('../assets/fonts/ibm-plex-sans.woff2') format('woff2');
+    src: url('../../assets/fonts/ibm-plex-sans.woff2') format('woff2');
     font-weight: 100 700;
     font-style: normal;
     font-display: swap;
@@ -16,7 +16,7 @@
 
 @font-face {
     font-family: 'IBM Plex Sans';
-    src: url('../assets/fonts/ibm-plex-sans-italic.woff2') format('woff2');
+    src: url('../../assets/fonts/ibm-plex-sans-italic.woff2') format('woff2');
     font-weight: 100 700;
     font-style: italic;
     font-display: swap;

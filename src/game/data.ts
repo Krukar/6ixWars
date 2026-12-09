@@ -41,4 +41,5 @@ export const START = {
     days: 30,
     debt: 5500,
     location: 'old_toronto',
+    max_debt: 20000,
 } as const;

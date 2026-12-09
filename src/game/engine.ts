@@ -217,6 +217,15 @@ const roll_prices = (rng_state: number): { prices: Partial<Record<ItemId, number
 ==================== */
 
 /* ====================
+    Borrows an amount from the loan shark, adding it to both cash and debt, as long as the debt stays at or under START.max_debt.
+==================== */
+export const borrow = (state: GameState, amount: number): GameState => {
+    if (state.status !== 'playing' || !is_valid_quantity(amount) || amount > max_borrow(state)) return state;
+
+    return log_event({ ...state, cash: state.cash + amount, debt: state.debt + amount }, `Borrowed ${format_money(amount)} from the loan shark`);
+};
+
+/* ====================
     Returns what bribing the police costs: POLICE.bribe_rate of the player's cash, but never less than POLICE.bribe_min.
 ==================== */
 export const bribe_cost = (state: GameState): number => Math.max(POLICE.bribe_min, Math.ceil(state.cash * POLICE.bribe_rate));
@@ -258,6 +267,11 @@ export const deposit = (state: GameState, amount: number): GameState => {
     Returns the chance of outrunning the police: POLICE.base_escape_chance, lowered with the load by up to POLICE.full_load_escape_penalty at capacity.
 ==================== */
 export const escape_chance = (state: GameState): number => POLICE.base_escape_chance - POLICE.full_load_escape_penalty * load_ratio(state);
+
+/* ====================
+    Returns how much more the loan shark will lend: whatever keeps the debt at or under START.max_debt. Zero once interest has pushed the debt past it.
+==================== */
+export const max_borrow = (state: GameState): number => Math.max(0, START.max_debt - state.debt);
 
 /* ====================
     Creates a fresh game from a seed string, at the starting location with starting cash, debt and an initial market.

@@ -22,6 +22,13 @@ export interface GameEvent {
     effects: EventEffect[];
 }
 
+export interface HighScore {
+    score: number;
+    seed: string;
+    date: string;
+    log: string[];
+}
+
 export interface Item {
     id: ItemId;
     name: string;

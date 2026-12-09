@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { format_money } from '@Game/format';
+import { useEventStore } from '@Stores/event';
 import { usePoliceStore } from '@Stores/police';
 
+const event = useEventStore();
 const police = usePoliceStore();
 </script>
 
@@ -18,5 +20,13 @@ const police = usePoliceStore();
 
             <button type="button" @click="police.resolve('surrender')">Surrender</button>
         </div>
+    </div>
+
+    <div v-else-if="event.current">
+        <h2>{{ event.current.title }}</h2>
+
+        <img :src="event.current.image" :alt="event.current.title" />
+
+        <div>{{ event.current.description }}</div>
     </div>
 </template>

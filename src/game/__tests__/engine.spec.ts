@@ -394,6 +394,26 @@ describe('events', () => {
         expect(seen).toContain('taylor_creek_stash');
     });
 
+    it('Matt and Jay from the future hand over money that turns out to be worthless', () => {
+        const base = make_state({ cash: 1234 });
+        const start = find_travel(base, 'scarborough', (result) => result.event === 'matt_and_jay');
+        const result = travel(start, 'scarborough');
+
+        expect(result.cash).toBe(start.cash);
+        expect(result.capacity).toBe(start.capacity);
+        expect(result.inventory).toEqual(start.inventory);
+        expect(result.log).toContainEqual(expect.stringContaining('Matt and Jay from the future'));
+    });
+
+    it("God's Plan gives you $10,000", () => {
+        const base = make_state({ cash: 500 });
+        const start = find_travel(base, 'scarborough', (result) => result.event === 'gods_plan');
+        const result = travel(start, 'scarborough');
+
+        expect(result.cash).toBe(start.cash + 10000);
+        expect(result.log).toContainEqual(expect.stringContaining("God's Plan"));
+    });
+
     it('never push cash, debt or inventory below zero, or inventory over capacity', () => {
         for (let rng_state = 0; rng_state < 2000; rng_state++) {
             for (const location of LOCATIONS) {

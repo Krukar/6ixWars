@@ -71,9 +71,10 @@ const hash_seed = (seed: string): number => {
 };
 
 /* ====================
-    Returns true if at least one of the event's effects would change the state. Price effects always count; cash, debt, capacity and inventory effects only count if clamping doesn't leave the value where it was (e.g. losing weed when you have none).
+    Returns true if the event should be allowed to fire. An event with no effects is pure flavour (e.g. Matt and Jay's worthless future money) and always counts. Otherwise at least one effect must change the state: price effects always count; cash, debt, capacity and inventory effects only count if clamping doesn't leave the value where it was (e.g. losing weed when you have none).
 ==================== */
 const has_effect = (state: GameState, event: GameEvent): boolean =>
+    event.effects.length === 0 ||
     event.effects.some((effect) => {
         if (effect.type === 'price') return true;
 

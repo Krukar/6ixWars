@@ -252,5 +252,21 @@
         "image": "/images/events/placeholder.png",
         "locations": ["east_york"],
         "effects": [{ "type": "price", "item": "heroin", "multiplier": 0.6 }]
+    },
+    {
+        "id": "matt_and_jay",
+        "tier": "low",
+        "title": "Matt and Jay from the future",
+        "description": "Matt and Jay just stepped out of a time machine and handed you a fat stack of cash. Turns out it's from 2077 and nobody will take it.",
+        "image": "/images/events/placeholder.png",
+        "effects": []
+    },
+    {
+        "id": "gods_plan",
+        "tier": "high",
+        "title": "God's Plan",
+        "description": "Drake pulled up out of nowhere and handed you $10,000. It's God's plan.",
+        "image": "/images/events/placeholder.png",
+        "effects": [{ "type": "cash", "amount": 10000 }]
     }
 ]
